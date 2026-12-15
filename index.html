@@ -342,10 +342,9 @@ footer { text-align: center; font-size: 0.8rem; color: var(--muted); }
       opts: [["Quasi niente", 0], ["Meno di un’ora", 1], ["Da 1 a 2 ore", 2], ["Più di 2 ore", 3]],
       note: "Le ricerche indicano circa 120 minuti a settimana nella natura come soglia legata a più salute e benessere.",
       src: "White et al., Scientific Reports, 2019" },
-    { area: "relazioni", q: "Con quante persone puoi essere completamente te stesso, senza filtri?",
-      opts: [["Nessuna", 0], ["Una", 1], ["Due o tre", 2], ["Più di tre", 3]],
-      note: "Non conta quante persone hai intorno, ma con quante puoi togliere la maschera. Anche una sola fa una grande differenza.",
-      src: "Harvard Study of Adult Development" },
+    { area: "relazioni", q: "Dove riesci a essere completamente te stesso, senza filtri?", multi: true,
+      opts: [["In famiglia"], ["Con gli amici"], ["A scuola o al lavoro"], ["Ovunque vado"], ["Da nessuna parte, per ora"]],
+      note: "Ogni luogo in cui devi recitare una parte ti costa energia. Ogni luogo in cui puoi togliere la maschera ti restituisce colore." },
     { area: "autenticita", q: "Questa settimana, quante volte hai detto “sì” quando dentro sentivi “no”?",
       opts: [["Ho perso il conto", 0], ["Spesso", 1], ["Una o due volte", 2], ["Mai", 3]],
       note: "Ogni “sì” detto contro te stesso spegne un po’ di colore, come nel corto. Accorgersene è già il primo passo." },
@@ -361,6 +360,16 @@ footer { text-align: center; font-size: 0.8rem; color: var(--muted); }
     { id: "chi", q: "Chi, nella tua vita, ti restituisce i colori?" },
     { id: "impegno", q: "Un piccolo gesto che vuoi fare per te entro martedì prossimo?", placeholder: "Es. una passeggiata al mattino senza telefono" }
   ];
+
+  // risposte a scelta multipla (domanda "dove"): 3 = ovunque, 4 = da nessuna parte, esclusive
+  function isAnswered(q, pick) { return q.multi ? Array.isArray(pick) && pick.length > 0 : pick != null && !Array.isArray(pick); }
+  function pickLabel(q, pick) { return q.multi ? pick.map(i => q.opts[i][0]).join(", ") : q.opts[pick][0]; }
+  function pickScore(q, pick) {
+    if (!q.multi) return q.opts[pick][1];
+    if (pick.includes(3)) return 3;
+    if (pick.includes(4)) return 0;
+    return Math.min(3, pick.length);
+  }
 
   const GREY = "#A2A4A6";
   const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
@@ -478,14 +487,26 @@ footer { text-align: center; font-size: 0.8rem; color: var(--muted); }
     $("qArea").textContent = a.name;
     $("qText").textContent = q.q;
     const box = $("qOpts"); box.innerHTML = "";
+    if (q.multi) $("qCount").textContent += " · puoi sceglierne più di una";
+    const cur = S.quick[q.area];
     q.opts.forEach((op, i) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "opt"; b.textContent = op[0];
-      b.setAttribute("aria-pressed", S.quick[q.area] === i ? "true" : "false");
-      b.addEventListener("click", () => { S.quick[q.area] = i; save(); renderQuick(); paintTop(); });
+      const on = q.multi ? Array.isArray(cur) && cur.includes(i) : cur === i;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.addEventListener("click", () => {
+        if (q.multi) {
+          let sel = Array.isArray(S.quick[q.area]) ? S.quick[q.area].slice() : [];
+          if (sel.includes(i)) sel = sel.filter(x => x !== i);
+          else if (i === 3 || i === 4) sel = [i];
+          else sel = sel.filter(x => x !== 3 && x !== 4).concat(i);
+          S.quick[q.area] = sel;
+        } else S.quick[q.area] = i;
+        save(); renderQuick(); paintTop();
+      });
       box.appendChild(b);
     });
-    const answered = S.quick[q.area] != null;
+    const answered = isAnswered(q, S.quick[q.area]);
     const note = $("qNote");
     note.hidden = !answered;
     note.textContent = q.note;
@@ -552,7 +573,7 @@ footer { text-align: center; font-size: 0.8rem; color: var(--muted); }
   function rankedAreas() {
     return AREAS.map(a => {
       const qi = QUICK.find(q => q.area === a.id), pick = S.quick[a.id];
-      const qs = pick != null ? qi.opts[pick][1] : 1.5;
+      const qs = isAnswered(qi, pick) ? pickScore(qi, pick) : 1.5;
       return { a, s: S.scores[a.id], q: qs, w: S.scores[a.id] + qs * 0.4 };
     }).sort((x, y) => x.w - y.w);
   }
@@ -624,9 +645,9 @@ footer { text-align: center; font-size: 0.8rem; color: var(--muted); }
       bl.append(t, hh, p);
       if (!extra) {
         const qi = QUICK.find(q => q.area === id), pick = S.quick[id];
-        if (pick != null) {
+        if (isAnswered(qi, pick)) {
           const m = document.createElement("p"); m.className = "muted";
-          m.textContent = "Hai risposto: “" + qi.opts[pick][0] + "” a “" + qi.q + "”";
+          m.textContent = "Hai risposto: “" + pickLabel(qi, pick) + "” a “" + qi.q + "”";
           bl.appendChild(m);
         }
       }
