@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<title>Ritrova i tuoi colori</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: una colonna stretta, un passo alla volta; la pagina parte grigia e si colora man mano (come il bambino di "Alike"). */
+:root {
+  --bg: #EEEFEC;
+  --card: #FFFFFF;
+  --ink: #1D2025;
+  --muted: #5B6068;
+  --line: #D9DBD6;
+  --grey: #A2A4A6;
+  --focus: #3A86FF;
+  --c-corpo: #E4572E;
+  --c-mente: #3A86FF;
+  --c-natura: #2A9D5C;
+  --c-relazioni: #F28C28;
+  --c-autenticita: #8E5CD9;
+  --c-tempo: #D9A400;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Figtree", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --radius: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141619; --card: #1D2024; --ink: #ECECE8; --muted: #A2A7AE; --line: #2E3238; --grey: #6E7276;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141619; --card: #1D2024; --ink: #ECECE8; --muted: #A2A7AE; --line: #2E3238; --grey: #6E7276;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 640px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 56px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 8vw, 3rem); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 5.5vw, 1.9rem); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.15rem; font-weight: 700; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+/* Barra in alto: sei strisce, una per area, che si colorano */
+.top { display: flex; flex-direction: column; gap: 10px; }
+.stripes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.stripes span { height: 6px; border-radius: 3px; background: var(--line); transition: background .6s ease; }
+.steps { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: var(--muted); }
+.steps b { color: var(--ink); font-weight: 700; }
+
+.card { background: var(--card); border-radius: var(--radius); padding: 24px 22px; display: flex; flex-direction: column; gap: 16px; }
+.hero-title span { transition: color .8s ease; }
+
+.btn {
+  appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 700;
+  padding: 14px 22px; border-radius: 999px; background: var(--ink); color: var(--bg);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px;
+}
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+.btn:focus-visible, .opt:focus-visible, input:focus-visible, textarea:focus-visible, .check:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row .btn { flex: 1 1 160px; }
+
+label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+input[type="text"], textarea {
+  font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line);
+  border-radius: 12px; padding: 12px 14px; width: 100%;
+}
+textarea { min-height: 96px; resize: vertical; }
+
+/* Domande rapide */
+.qhead { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.opts { display: grid; gap: 10px; }
+.opt {
+  appearance: none; font: inherit; text-align: left; cursor: pointer; color: var(--ink);
+  background: var(--bg); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px;
+  transition: border-color .2s, background .2s;
+}
+.opt[aria-pressed="true"] { border-color: var(--area); background: color-mix(in srgb, var(--area) 14%, var(--card)); font-weight: 600; }
+.note {
+  border-left: 4px solid var(--area); padding: 4px 0 4px 14px; color: var(--ink);
+}
+.note small { display: block; color: var(--muted); margin-top: 6px; font-size: 0.82rem; }
+
+/* Ruota */
+.wheelbox { display: flex; justify-content: center; }
+.wheelbox canvas { width: min(100%, 340px); height: auto; aspect-ratio: 1; }
+.sliders { display: flex; flex-direction: column; gap: 18px; }
+.slider { display: flex; flex-direction: column; gap: 6px; }
+.slider .lab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.slider .lab strong { font-family: var(--font-display); font-size: 1.05rem; }
+.slider .val { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
+.slider p { font-size: 0.93rem; color: var(--muted); }
+input[type="range"] { width: 100%; accent-color: var(--area); height: 28px; }
+
+/* Risultato */
+.legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; font-size: 0.95rem; }
+.legend div { display: flex; align-items: center; gap: 8px; }
+.legend b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.area-block { border-top: 4px solid var(--area); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.area-block .tag { font-size: 0.78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--area); }
+.commit { background: var(--bg); border-radius: 14px; padding: 16px; font-size: 1.05rem; }
+.plan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.check {
+  display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; cursor: pointer;
+  background: var(--bg); border-radius: 14px; padding: 14px; border-left: 5px solid var(--area);
+}
+.check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--area); }
+.check .day { font-size: 0.8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.check.done .txt { text-decoration: line-through; color: var(--muted); }
+.imgout img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; -webkit-touch-callout: default; }
+.hint { font-size: 0.9rem; color: var(--muted); }
+.status { font-size: 0.9rem; font-weight: 600; min-height: 1.4em; }
+footer { text-align: center; font-size: 0.8rem; color: var(--muted); }
+@media (max-width: 420px) { .legend { grid-template-columns: 1fr; } .card { padding: 20px 16px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<main class="wrap">
+  <div class="top">
+    <div class="stripes" id="stripes" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="steps" id="steps" aria-label="Avanzamento">
+      <span data-s="quick">Domande</span><span data-s="wheel">Ruota</span><span data-s="open">Riflessioni</span><span data-s="result">La tua settimana</span>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <section class="card" id="s-intro">
+    <p class="eyebrow">Io Sono · Dopo il corto “Alike”</p>
+    <h1 class="hero-title" id="heroTitle">
+      <span>Ritrova</span> <span>i</span> <span>tuoi</span> <span>colori</span>
+    </h1>
+    <p>Nel corto, giorno dopo giorno, il bambino perde i suoi colori. Succede anche a noi, senza accorgercene: dormiamo meno, corriamo di più, ci adattiamo, smettiamo di fare ciò che ci accende.</p>
+    <p>Questo è uno specchio di 5 minuti. Nessuno vede le tue risposte: restano sul tuo telefono. Alla fine ricevi la <strong>ruota della tua vita</strong> da salvare e un piano di piccole azioni fino a martedì prossimo.</p>
+    <label class="field" for="name">Come ti chiami? <span class="muted" style="font-weight:400">(facoltativo, compare sulla tua immagine)</span>
+      <input type="text" id="name" autocomplete="given-name" maxlength="40" placeholder="Il tuo nome">
+    </label>
+    <button class="btn" id="startBtn" type="button">Inizia</button>
+  </section>
+
+  <!-- DOMANDE RAPIDE -->
+  <section class="card" id="s-quick" hidden>
+    <p class="eyebrow" id="qCount"></p>
+    <div class="qhead"><span class="dot" id="qDot"></span><span class="eyebrow" id="qArea" style="color:var(--ink)"></span></div>
+    <h2 id="qText"></h2>
+    <div class="opts" id="qOpts" role="group"></div>
+    <div class="note" id="qNote" hidden></div>
+    <div class="row">
+      <button class="btn ghost" id="qBack" type="button">Indietro</button>
+      <button class="btn" id="qNext" type="button" disabled>Avanti</button>
+    </div>
+  </section>
+
+  <!-- RUOTA -->
+  <section class="card" id="s-wheel" hidden>
+    <p class="eyebrow">La ruota della tua vita</p>
+    <h2>Quanto colore c’è, oggi, in ogni parte di te?</h2>
+    <p class="muted">Da 1 (grigio, spento) a 10 (pieno di colore). Rispondi d’istinto, senza pensarci troppo.</p>
+    <div class="wheelbox"><canvas id="wheelLive" width="680" height="680" aria-label="La tua ruota si aggiorna mentre rispondi"></canvas></div>
+    <div class="sliders" id="sliders"></div>
+    <div class="row">
+      <button class="btn ghost" id="wBack" type="button">Indietro</button>
+      <button class="btn" id="wNext" type="button">Avanti</button>
+    </div>
+  </section>
+
+  <!-- DOMANDE APERTE -->
+  <section class="card" id="s-open" hidden>
+    <p class="eyebrow">Riflessioni</p>
+    <h2>Ora fermati un attimo</h2>
+    <p class="muted">Scrivi quello che ti viene, anche una parola sola. Puoi saltare quelle che non senti.</p>
+    <div id="openList" style="display:flex;flex-direction:column;gap:16px"></div>
+    <div class="row">
+      <button class="btn ghost" id="oBack" type="button">Indietro</button>
+      <button class="btn" id="oNext" type="button">Scopri i tuoi colori</button>
+    </div>
+  </section>
+
+  <!-- RISULTATO -->
+  <section id="s-result" hidden style="display:flex;flex-direction:column;gap:18px">
+    <div class="card">
+      <p class="eyebrow" id="rDate"></p>
+      <h2 id="rTitle">I tuoi colori</h2>
+      <div class="wheelbox"><canvas id="wheelResult" width="680" height="680" aria-label="La tua ruota della vita"></canvas></div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="card" id="rAreas"></div>
+
+    <div class="card" id="rCommitBox">
+      <p class="eyebrow">Il tuo impegno per te</p>
+      <p class="commit" id="rCommit"></p>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Fino a martedì</p>
+      <h2>La tua settimana a colori</h2>
+      <p class="muted">Un’azione piccola al giorno, scelta sui colori che hai più bisogno di ritrovare. Spunta quelle che fai: la pagina se le ricorda.</p>
+      <ul class="plan" id="plan"></ul>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Portala con te</p>
+      <h2>La tua ruota da salvare</h2>
+      <div class="imgout" id="imgOut"><p class="muted">Sto preparando la tua immagine…</p></div>
+      <button class="btn" id="saveBtn" type="button" hidden>Salva l’immagine</button>
+      <p class="status" id="saveStatus" role="status"></p>
+      <p class="hint" id="saveHint">Su telefono: tieni premuto sull’immagine e scegli “Salva immagine” (o “Aggiungi a Foto”). Su computer: tasto destro sull’immagine e “Salva immagine con nome”.</p>
+      <button class="btn ghost" id="copyBtn" type="button">Copia il piano come testo</button>
+    </div>
+
+    <div class="card">
+      <h3>Martedì prossimo</h3>
+      <p>Riapri questo link e rifai la ruota. Guarda quali colori sono tornati. Non serve cambiare vita: serve tornare a te, un giorno alla volta.</p>
+      <button class="btn ghost" id="restartBtn" type="button">Rifai da capo</button>
+    </div>
+  </section>
+
+  <footer>Io Sono · uno spazio per tornare a te</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Contenuti ----------
+  const AREAS = [
+    { id: "corpo", name: "Corpo", color: "#E4572E",
+      slider: "Quanto ti senti in forma, riposato e a casa nel tuo corpo?",
+      why: "Sonno, movimento e cibo sono le fondamenta. Quando il corpo è stanco, anche emozioni e pensieri diventano più pesanti. Il corpo non è il mezzo di trasporto della testa: è la casa in cui vivi." ,
+      actions: [
+        "Stasera telefono fuori dalla camera e a letto 30 minuti prima del solito.",
+        "20 minuti di camminata a passo svelto, senza auricolari.",
+        "Appena sveglio, un bicchiere d’acqua prima di qualsiasi schermo.",
+        "Un pasto seduto, senza schermi, masticando con calma.",
+        "10 minuti di stretching o movimento libero sulla tua canzone preferita.",
+        "Prima di dormire, 5 minuti di respiro lento: 4 secondi dentro, 6 fuori.",
+        "Balla una canzone intera, da solo, come viene.",
+        "Oggi scale al posto dell’ascensore, ogni volta che puoi."
+      ] },
+    { id: "mente", name: "Mente", color: "#3A86FF",
+      slider: "Quanto è calma e chiara la tua mente in questo periodo?",
+      why: "Anche la mente ha bisogno di pause. Un flusso continuo di notifiche e stimoli tiene il sistema nervoso in allerta, e la mente non trova mai il tempo di sistemare quello che vive.",
+      actions: [
+        "I primi 30 minuti della giornata senza telefono.",
+        "Scrivi per 5 minuti tutto quello che hai in testa, senza rileggere.",
+        "Togli per tutto il giorno le notifiche dell’app che ti agita di più.",
+        "Tre volte oggi: fermati e fai tre respiri profondi prima di passare alla cosa dopo.",
+        "Un’ora facendo una cosa sola alla volta, senza multitasking.",
+        "Stasera scrivi tre cose andate bene oggi, anche piccole.",
+        "Guarda quante ore di schermo hai fatto oggi. Osservale soltanto, senza giudicarti.",
+        "10 minuti seduto in silenzio, senza fare niente."
+      ] },
+    { id: "natura", name: "Natura", color: "#2A9D5C",
+      slider: "Quanto spazio ha la natura nelle tue giornate?",
+      why: "Una ricerca su quasi 20.000 persone in Inghilterra (White e colleghi, 2019) ha osservato che chi passa almeno 120 minuti a settimana nella natura riporta più salute e benessere. Sono 17 minuti al giorno.",
+      actions: [
+        "20 minuti all’aperto con la luce del mattino.",
+        "Una passeggiata in un parco o in un posto verde, telefono in tasca.",
+        "Fai una pausa o mangia all’aperto.",
+        "Togliti le scarpe e cammina scalzo su erba o terra per qualche minuto.",
+        "Guarda un tramonto dall’inizio alla fine.",
+        "Apri la finestra e per 3 minuti conta i suoni che senti fuori.",
+        "Scegli un albero vicino a casa e notalo ogni volta che ci passi accanto.",
+        "Almeno un’ora in natura: collina, mare, bosco o fiume."
+      ] },
+    { id: "relazioni", name: "Relazioni", color: "#F28C28",
+      slider: "Quanto sono vere e nutrienti le tue relazioni?",
+      why: "Lo studio di Harvard sullo sviluppo adulto segue persone da oltre 80 anni. Uno dei fattori più legati a salute e felicità nel tempo è la qualità delle relazioni: poche, ma vere.",
+      actions: [
+        "Chiama (non scrivere) una persona a cui vuoi bene e chiedile come sta davvero.",
+        "In una conversazione oggi, ascolta senza telefono e senza preparare la risposta.",
+        "Scrivi a qualcuno che cosa apprezzi di lui o di lei.",
+        "Proponi a un amico di vedervi di persona questa settimana.",
+        "Nota quali persone ti lasciano più leggero e quali più pesante. Scrivilo.",
+        "Racconta a qualcuno una cosa vera di te che di solito non dici.",
+        "Ringrazia di persona qualcuno che dai per scontato.",
+        "Un abbraccio lungo a qualcuno che ami, senza fretta di staccarti."
+      ] },
+    { id: "autenticita", name: "Autenticità", color: "#8E5CD9",
+      slider: "Quanto riesci a essere ed esprimere chi sei davvero?",
+      why: "Recitare una parte per piacere agli altri consuma energia ogni giorno, anche quando non ce ne accorgiamo. Ogni volta che ti esprimi per come sei, un colore torna al suo posto.",
+      actions: [
+        "Dì un “no” gentile a qualcosa che non vuoi fare.",
+        "Quando qualcuno ti chiede “come stai?”, rispondi la verità.",
+        "Indossa o fai qualcosa che ti piace, anche se pensi che gli altri non capirebbero.",
+        "Scrivi 5 cose che ami e che quasi nessuno sa di te.",
+        "Esprimi un’opinione che di solito tieni per te.",
+        "Tre volte oggi chiediti: “Lo sto facendo per me o per piacere?”",
+        "Torna per 15 minuti a una cosa che amavi fare da bambino.",
+        "Smetti di seguire un profilo che ti fa sentire sbagliato."
+      ] },
+    { id: "tempo", name: "Arte", color: "#D9A400",
+      slider: "Quanto spazio c’è per l’arte nella tua vita, che tu la faccia o la viva?",
+      why: "È l’arte che colora. Nel corto, a riaccendere il bambino non è una regola, ma la musica di un violinista nel parco. Che tu la crei o la viva da spettatore, l’arte ti riporta a quello che senti e a chi sei.",
+      actions: [
+        "Disegna, scarabocchia o dipingi per 15 minuti, senza giudicare il risultato.",
+        "Ascolta un album intero a occhi chiusi, senza fare nient’altro.",
+        "Canta a voce alta una canzone che ami, dall’inizio alla fine.",
+        "Scrivi qualche riga: una poesia, un testo, una pagina di diario.",
+        "Fotografa 5 dettagli belli che incontri oggi.",
+        "Vai a vedere qualcosa di artistico: una mostra, un concerto, uno spettacolo, anche piccolo.",
+        "Riprendi in mano uno strumento, un pennello o una passione artistica che avevi lasciato.",
+        "Crea qualcosa con le mani: modella, cuci, costruisci, decora."
+      ] }
+  ];
+
+  const QUICK = [
+    { area: "corpo", q: "Quando è stata l’ultima volta che ti sei mosso fino a sentire il fiato corto?",
+      opts: [["Oggi o ieri", 3], ["Questa settimana", 2], ["Questo mese", 1], ["Non me lo ricordo", 0]],
+      note: "Muovere il corpo cambia anche l’umore, e spesso bastano 20 minuti. Il corpo ricorda tutto quello che la testa rimanda." },
+    { area: "mente", q: "Appena sveglio, qual è la prima cosa che fai?",
+      opts: [["Prendo il telefono", 0], ["Penso subito alle cose da fare", 1], ["Mi alzo e basta", 2], ["Mi prendo un momento per me", 3]],
+      note: "Se la prima cosa che guardi è il telefono, nella tua testa entrano i pensieri e le richieste degli altri prima dei tuoi." },
+    { area: "natura", q: "Negli ultimi 7 giorni, quanto tempo hai passato all’aperto, non solo per spostarti?",
+      opts: [["Quasi niente", 0], ["Meno di un’ora", 1], ["Da 1 a 2 ore", 2], ["Più di 2 ore", 3]],
+      note: "Le ricerche indicano circa 120 minuti a settimana nella natura come soglia legata a più salute e benessere.",
+      src: "White et al., Scientific Reports, 2019" },
+    { area: "relazioni", q: "Con quante persone puoi essere completamente te stesso, senza filtri?",
+      opts: [["Nessuna", 0], ["Una", 1], ["Due o tre", 2], ["Più di tre", 3]],
+      note: "Non conta quante persone hai intorno, ma con quante puoi togliere la maschera. Anche una sola fa una grande differenza.",
+      src: "Harvard Study of Adult Development" },
+    { area: "autenticita", q: "Questa settimana, quante volte hai detto “sì” quando dentro sentivi “no”?",
+      opts: [["Ho perso il conto", 0], ["Spesso", 1], ["Una o due volte", 2], ["Mai", 3]],
+      note: "Ogni “sì” detto contro te stesso spegne un po’ di colore, come nel corto. Accorgersene è già il primo passo." },
+    { area: "tempo", q: "Quanto spazio c’è per l’arte nella tua vita? Farla o viverla: musica, disegno, danza, scrittura, teatro…",
+      opts: [["Ogni giorno", 3], ["Qualche volta a settimana", 2], ["Ogni tanto", 1], ["Quasi nessuno", 0]],
+      note: "Nel corto il bambino si riaccende davanti a un violinista nel parco. È l’arte che colora. Qual è la tua?" }
+  ];
+
+  const OPEN = [
+    { id: "ricarica", q: "Quale forma d’arte ti fa vibrare? E quando l’hai lasciata andare?" },
+    { id: "nascosta", q: "Quale parte di te tieni nascosta per piacere agli altri?" },
+    { id: "corpodice", q: "Se il tuo corpo potesse dirti una cosa stasera, cosa ti direbbe?" },
+    { id: "chi", q: "Chi, nella tua vita, ti restituisce i colori?" },
+    { id: "impegno", q: "Un piccolo gesto che vuoi fare per te entro martedì prossimo?", placeholder: "Es. una passeggiata al mattino senza telefono" }
+  ];
+
+  const GREY = "#A2A4A6";
+  const DAYS = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+  const MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+  const byId = Object.fromEntries(AREAS.map(a => [a.id, a]));
+
+  // ---------- Stato ----------
+  const KEY = "iosono-colori-v1";
+  const fresh = () => ({ step: "intro", name: "", qi: 0, quick: {}, scores: Object.fromEntries(AREAS.map(a => [a.id, 5])), open: {}, plan: null, done: [], createdAt: null });
+  let S = fresh();
+  try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  const $ = id => document.getElementById(id);
+
+  // ---------- Colori ----------
+  function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function mix(a, b, t) {
+    const A = hexToRgb(a), B = hexToRgb(b);
+    return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")";
+  }
+  const areaTint = (a, score) => mix(GREY, a.color, Math.max(0, Math.min(1, (score - 1) / 9)));
+
+  // ---------- Ruota ----------
+  function drawWheel(ctx, cx, cy, R, scores, o) {
+    o = o || {};
+    const n = AREAS.length, step = Math.PI * 2 / n, start = -Math.PI / 2 - step / 2;
+    ctx.save();
+    // griglia
+    ctx.strokeStyle = o.grid; ctx.lineWidth = Math.max(1, R / 220);
+    for (let k = 2; k <= 10; k += 2) { ctx.beginPath(); ctx.arc(cx, cy, R * k / 10, 0, Math.PI * 2); ctx.stroke(); }
+    for (let i = 0; i < n; i++) {
+      const a = start + i * step;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke();
+    }
+    // spicchi
+    AREAS.forEach((ar, i) => {
+      const s = scores[ar.id] || 1, r = R * s / 10;
+      const a0 = start + i * step + 0.02, a1 = start + (i + 1) * step - 0.02;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a0, a1); ctx.closePath();
+      ctx.fillStyle = areaTint(ar, s); ctx.fill();
+    });
+    // etichette
+    ctx.fillStyle = o.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    AREAS.forEach((ar, i) => {
+      const a = start + (i + 0.5) * step, lr = R + o.labelGap;
+      const x = cx + Math.cos(a) * lr, y = cy + Math.sin(a) * lr;
+      ctx.font = "700 " + o.labelSize + "px " + o.font;
+      ctx.fillStyle = o.ink;
+      ctx.fillText(ar.name, x, y - o.labelSize * 0.55);
+      ctx.font = "800 " + Math.round(o.labelSize * 1.05) + "px " + o.font;
+      ctx.fillStyle = areaTint(ar, Math.max(scores[ar.id], 4));
+      ctx.fillText(String(scores[ar.id]), x, y + o.labelSize * 0.65);
+    });
+    ctx.restore();
+  }
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function paintWheel(canvas) {
+    const ctx = canvas.getContext("2d"), W = canvas.width;
+    ctx.clearRect(0, 0, W, W);
+    drawWheel(ctx, W / 2, W / 2, W * 0.33, S.scores, {
+      grid: cssVar("--line"), ink: cssVar("--ink"), font: '"Bricolage Grotesque", sans-serif',
+      labelSize: Math.round(W * 0.036), labelGap: W * 0.095
+    });
+  }
+
+  // ---------- Barra in alto ----------
+  function paintTop() {
+    const order = ["intro", "quick", "wheel", "open", "result"];
+    const idx = order.indexOf(S.step);
+    const stripes = $("stripes").children;
+    AREAS.forEach((a, i) => {
+      let on = false;
+      if (S.step === "quick") on = i < S.qi + (S.quick[a.id] != null ? 1 : 0);
+      else if (idx >= 2) on = true;
+      stripes[i].style.background = on ? (idx >= 2 ? areaTint(a, Math.max(S.scores[a.id], 3)) : a.color) : "";
+    });
+    document.querySelectorAll("#steps span").forEach(sp => {
+      const si = order.indexOf(sp.dataset.s);
+      sp.innerHTML = "";
+      const t = document.createTextNode(sp.dataset.label || (sp.dataset.label = sp.textContent));
+      if (si === idx) { const b = document.createElement("b"); b.appendChild(t); sp.appendChild(b); } else sp.appendChild(t);
+    });
+  }
+
+  // ---------- Navigazione ----------
+  function show(step) {
+    S.step = step; save();
+    ["intro", "quick", "wheel", "open", "result"].forEach(s => { $("s-" + s).hidden = s !== step; });
+    if (step === "quick") renderQuick();
+    if (step === "wheel") renderWheelStep();
+    if (step === "open") renderOpen();
+    if (step === "result") renderResult();
+    paintTop();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // INTRO: il titolo si colora parola per parola
+  (function colorTitle() {
+    const spans = $("heroTitle").querySelectorAll("span");
+    const cols = ["#E4572E", "#3A86FF", "#2A9D5C", "#8E5CD9"];
+    spans.forEach((sp, i) => { sp.style.color = cols[i]; });
+  })();
+  $("name").value = S.name || "";
+  $("name").addEventListener("input", e => { S.name = e.target.value.trim(); save(); });
+  $("startBtn").addEventListener("click", () => { S.qi = 0; show("quick"); });
+
+  // DOMANDE RAPIDE
+  function renderQuick() {
+    const q = QUICK[S.qi], a = byId[q.area];
+    const card = $("s-quick");
+    card.style.setProperty("--area", a.color);
+    $("qCount").textContent = "Domanda " + (S.qi + 1) + " di " + QUICK.length;
+    $("qDot").style.background = a.color;
+    $("qArea").textContent = a.name;
+    $("qText").textContent = q.q;
+    const box = $("qOpts"); box.innerHTML = "";
+    q.opts.forEach((op, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "opt"; b.textContent = op[0];
+      b.setAttribute("aria-pressed", S.quick[q.area] === i ? "true" : "false");
+      b.addEventListener("click", () => { S.quick[q.area] = i; save(); renderQuick(); paintTop(); });
+      box.appendChild(b);
+    });
+    const answered = S.quick[q.area] != null;
+    const note = $("qNote");
+    note.hidden = !answered;
+    note.textContent = q.note;
+    if (q.src) { const sm = document.createElement("small"); sm.textContent = "Fonte: " + q.src; note.appendChild(sm); }
+    $("qNext").disabled = !answered;
+    $("qNext").textContent = S.qi === QUICK.length - 1 ? "Alla ruota" : "Avanti";
+  }
+  $("qBack").addEventListener("click", () => { if (S.qi === 0) show("intro"); else { S.qi--; save(); renderQuick(); paintTop(); } });
+  $("qNext").addEventListener("click", () => {
+    if (S.qi < QUICK.length - 1) { S.qi++; save(); renderQuick(); paintTop(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    else show("wheel");
+  });
+
+  // RUOTA
+  let slidersBuilt = false;
+  function renderWheelStep() {
+    if (!slidersBuilt) {
+      const box = $("sliders");
+      AREAS.forEach(a => {
+        const wrap = document.createElement("div");
+        wrap.className = "slider"; wrap.style.setProperty("--area", a.color);
+        const lab = document.createElement("label"); lab.className = "lab"; lab.htmlFor = "sl-" + a.id;
+        const st = document.createElement("strong"); st.textContent = a.name;
+        const val = document.createElement("span"); val.className = "val"; val.id = "val-" + a.id;
+        lab.append(st, val);
+        const p = document.createElement("p"); p.textContent = a.slider;
+        const r = document.createElement("input");
+        r.type = "range"; r.min = 1; r.max = 10; r.step = 1; r.id = "sl-" + a.id; r.value = S.scores[a.id];
+        r.addEventListener("input", () => { S.scores[a.id] = +r.value; save(); updateSlider(a); paintWheel($("wheelLive")); paintTop(); });
+        wrap.append(lab, p, r); box.appendChild(wrap);
+      });
+      slidersBuilt = true;
+    }
+    AREAS.forEach(updateSlider);
+    paintWheel($("wheelLive"));
+  }
+  function updateSlider(a) {
+    const v = S.scores[a.id], el = $("val-" + a.id);
+    el.textContent = v; el.style.color = areaTint(a, Math.max(v, 3));
+  }
+  $("wBack").addEventListener("click", () => { S.qi = QUICK.length - 1; show("quick"); });
+  $("wNext").addEventListener("click", () => show("open"));
+
+  // DOMANDE APERTE
+  let openBuilt = false;
+  function renderOpen() {
+    if (openBuilt) return;
+    const box = $("openList");
+    OPEN.forEach(o => {
+      const l = document.createElement("label"); l.className = "field"; l.htmlFor = "op-" + o.id;
+      l.textContent = o.q;
+      const t = document.createElement("textarea"); t.id = "op-" + o.id; t.maxLength = 400;
+      if (o.placeholder) t.placeholder = o.placeholder;
+      t.value = S.open[o.id] || "";
+      t.addEventListener("input", () => { S.open[o.id] = t.value; S.plan = null; save(); });
+      l.appendChild(t); box.appendChild(l);
+    });
+    openBuilt = true;
+  }
+  $("oBack").addEventListener("click", () => show("wheel"));
+  $("oNext").addEventListener("click", () => { S.plan = null; S.done = []; S.createdAt = new Date().toISOString(); show("result"); });
+
+  // ---------- Piano ----------
+  function rankedAreas() {
+    return AREAS.map(a => {
+      const qi = QUICK.find(q => q.area === a.id), pick = S.quick[a.id];
+      const qs = pick != null ? qi.opts[pick][1] : 1.5;
+      return { a, s: S.scores[a.id], q: qs, w: S.scores[a.id] + qs * 0.4 };
+    }).sort((x, y) => x.w - y.w);
+  }
+  function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function fmtDay(d) { return DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()]; }
+
+  function buildPlan() {
+    const r = rankedAreas();
+    const A = r[0].a, B = r[1].a, Top = r[r.length - 1].a;
+    const base = S.createdAt ? new Date(S.createdAt) : new Date();
+    const today = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    let ahead = (2 - today.getDay() + 7) % 7; if (ahead === 0) ahead = 7; // prossimo martedì
+    if (ahead < 4) ahead += 7;
+    const pattern = [A, B, A, Top, B, A, B, A, B, Top, A, B, A];
+    const pools = {};
+    const nextAction = ar => {
+      if (!pools[ar.id] || !pools[ar.id].length) pools[ar.id] = shuffle(ar.actions);
+      let act = pools[ar.id].pop();
+      // la domenica, se possibile, un'azione in natura più lunga
+      return act;
+    };
+    const days = [];
+    for (let k = 1; k <= ahead; k++) {
+      const d = new Date(today); d.setDate(today.getDate() + k);
+      if (k === ahead) {
+        days.push({ date: d.toISOString(), area: "review", text: "Rifai la ruota con lo stesso link e guarda quali colori sono cambiati. Poi racconta a qualcuno cosa hai scoperto." });
+      } else {
+        let ar = pattern[(k - 1) % pattern.length];
+        let text;
+        if (d.getDay() === 0) { ar = byId.natura; text = "Almeno un’ora in natura: collina, mare, bosco o fiume. Lascia il telefono in tasca."; }
+        else text = nextAction(ar);
+        days.push({ date: d.toISOString(), area: ar.id, text, top: ar === Top && ar !== A && ar !== B });
+      }
+    }
+    return { A: A.id, B: B.id, Top: Top.id, days };
+  }
+
+  // ---------- Risultato ----------
+  function renderResult() {
+    if (!S.plan) { S.plan = buildPlan(); S.done = []; save(); }
+    const P = S.plan;
+    const when = S.createdAt ? new Date(S.createdAt) : new Date();
+    $("rDate").textContent = "Il tuo specchio di " + fmtDay(when);
+    $("rTitle").textContent = S.name ? "I tuoi colori, " + S.name : "I tuoi colori";
+    paintWheel($("wheelResult"));
+
+    const lg = $("legend"); lg.innerHTML = "";
+    AREAS.forEach(a => {
+      const d = document.createElement("div");
+      const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = areaTint(a, Math.max(S.scores[a.id], 2));
+      const n = document.createElement("span"); n.textContent = a.name;
+      const b = document.createElement("b"); b.textContent = S.scores[a.id] + "/10";
+      d.append(dot, n, b); lg.appendChild(d);
+    });
+
+    const box = $("rAreas"); box.innerHTML = "";
+    const h = document.createElement("h2"); h.textContent = "Cosa ti dice la tua ruota"; box.appendChild(h);
+    const blocks = [
+      [P.Top, "Il tuo colore più vivo", "Qui sei già acceso. Proteggilo: è la parte di te da cui ripartire quando il resto si spegne."],
+      [P.A, "Il primo colore da ritrovare", null],
+      [P.B, "Il secondo colore da ritrovare", null]
+    ];
+    blocks.forEach(([id, tag, extra]) => {
+      const a = byId[id];
+      const bl = document.createElement("div"); bl.className = "area-block"; bl.style.setProperty("--area", a.color);
+      const t = document.createElement("span"); t.className = "tag"; t.textContent = tag;
+      const hh = document.createElement("h3"); hh.textContent = a.name + " · " + S.scores[id] + "/10";
+      const p = document.createElement("p"); p.textContent = extra || a.why;
+      bl.append(t, hh, p);
+      if (!extra) {
+        const qi = QUICK.find(q => q.area === id), pick = S.quick[id];
+        if (pick != null) {
+          const m = document.createElement("p"); m.className = "muted";
+          m.textContent = "Hai risposto: “" + qi.opts[pick][0] + "” a “" + qi.q + "”";
+          bl.appendChild(m);
+        }
+      }
+      box.appendChild(bl);
+    });
+
+    const commit = (S.open.impegno || "").trim();
+    $("rCommitBox").hidden = !commit;
+    $("rCommit").textContent = commit;
+
+    const ul = $("plan"); ul.innerHTML = "";
+    P.days.forEach((d, i) => {
+      const li = document.createElement("li");
+      const lab = document.createElement("label"); lab.className = "check" + (S.done.includes(i) ? " done" : "");
+      const color = d.area === "review" ? cssVar("--ink") : byId[d.area].color;
+      lab.style.setProperty("--area", color);
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "day-" + i; cb.checked = S.done.includes(i);
+      cb.addEventListener("change", () => {
+        S.done = cb.checked ? S.done.concat(i) : S.done.filter(x => x !== i);
+        lab.classList.toggle("done", cb.checked); save();
+      });
+      const body = document.createElement("div");
+      const day = document.createElement("div"); day.className = "day";
+      day.textContent = fmtDay(new Date(d.date)) + " · " + (d.area === "review" ? "Ritorno allo specchio" : byId[d.area].name);
+      const txt = document.createElement("div"); txt.className = "txt"; txt.textContent = d.text;
+      body.append(day, txt); lab.append(cb, body); li.appendChild(lab); ul.appendChild(li);
+    });
+
+    makeImage();
+  }
+
+  // ---------- Immagine da salvare ----------
+  let imageBlob = null;
+  function wrapLines(ctx, text, maxW) {
+    const words = String(text).split(/\s+/), lines = []; let line = "";
+    words.forEach(w => {
+      const test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+  function layoutCard(ctx, draw) {
+    const W = 1080, M = 80, CW = W - M * 2;
+    const INK = "#1D2025", MUTED = "#5B6068", BG = "#F4F4F1", LINE = "#DCDDD8";
+    const D = '"Bricolage Grotesque", sans-serif', B = '"Figtree", sans-serif';
+    const P = S.plan;
+    let y = 0;
+    const text = (str, font, color, x, yy, align) => { if (!draw) return; ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic"; ctx.fillText(str, x, yy); };
+    const para = (str, font, color, lh, x, w) => {
+      ctx.font = font; const ls = wrapLines(ctx, str, w || CW);
+      ls.forEach(l => { y += lh; text(l, font, color, x || M, y); });
+    };
+    if (draw) { ctx.fillStyle = BG; ctx.fillRect(0, 0, W, ctx.canvas.height); }
+    // strisce colorate
+    if (draw) AREAS.forEach((a, i) => { ctx.fillStyle = a.color; ctx.fillRect(i * W / 6, 0, W / 6 + 1, 18); });
+    y = 100;
+    text("IO SONO · RITROVA I TUOI COLORI", "700 24px " + B, MUTED, M, y);
+    y += 78;
+    text(S.name ? "I colori di " + S.name : "I miei colori", "800 68px " + D, INK, M, y);
+    y += 48;
+    const when = S.createdAt ? new Date(S.createdAt) : new Date();
+    text(fmtDay(when), "500 28px " + B, MUTED, M, y);
+    // ruota
+    y += 60;
+    const R = 270, cy = y + R + 70;
+    if (draw) drawWheel(ctx, W / 2, cy, R, S.scores, { grid: LINE, ink: INK, font: D, labelSize: 30, labelGap: 72 });
+    y = cy + R + 120;
+    // aree chiave
+    const keyRows = [[P.Top, "Il mio colore più vivo"], [P.A, "Da ritrovare"], [P.B, "Da ritrovare"]];
+    keyRows.forEach(([id, lab]) => {
+      const a = byId[id];
+      if (draw) { ctx.fillStyle = a.color; ctx.beginPath(); ctx.arc(M + 12, y - 11, 12, 0, Math.PI * 2); ctx.fill(); }
+      text(lab.toUpperCase(), "700 22px " + B, MUTED, M + 40, y - 2);
+      text(a.name + "  " + S.scores[id] + "/10", "700 32px " + D, INK, W - M, y, "right");
+      y += 54;
+    });
+    // impegno
+    const commit = (S.open.impegno || "").trim();
+    if (commit) {
+      y += 30;
+      text("IL MIO IMPEGNO PER ME", "700 22px " + B, MUTED, M, y);
+      y += 6;
+      para("“" + commit + "”", "600 36px " + D, INK, 48);
+    }
+    // settimana
+    y += 60;
+    text("LA MIA SETTIMANA A COLORI", "700 22px " + B, MUTED, M, y);
+    y += 18;
+    P.days.forEach(d => {
+      y += 36;
+      const color = d.area === "review" ? INK : byId[d.area].color;
+      const top = y;
+      text(fmtDay(new Date(d.date)).toUpperCase(), "700 21px " + B, color, M + 28, y);
+      para(d.text, "500 29px " + B, INK, 40, M + 28, CW - 28);
+      if (draw) { ctx.fillStyle = color; ctx.fillRect(M, top - 22, 7, y - top + 32); }
+      y += 14;
+    });
+    // risposte aperte
+    const answered = OPEN.filter(o => o.id !== "impegno" && (S.open[o.id] || "").trim());
+    if (answered.length) {
+      y += 60;
+      text("LE MIE RISPOSTE", "700 22px " + B, MUTED, M, y);
+      answered.forEach(o => {
+        y += 26;
+        para(o.q, "700 25px " + B, MUTED, 34);
+        para(S.open[o.id].trim(), "500 29px " + B, INK, 40);
+        y += 8;
+      });
+    }
+    y += 90;
+    text("Martedì prossimo rifai la ruota e guarda cosa è cambiato.", "600 26px " + B, MUTED, W / 2, y, "center");
+    y += 70;
+    return y;
+  }
+  async function makeImage() {
+    const out = $("imgOut");
+    try { await Promise.race([Promise.all([document.fonts.load('800 40px "Bricolage Grotesque"'), document.fonts.load('500 20px "Figtree"'), document.fonts.load('700 20px "Figtree"')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+    const c = document.createElement("canvas"); c.width = 1080; c.height = 100;
+    const ctx = c.getContext("2d");
+    const H = Math.ceil(layoutCard(ctx, false));
+    c.height = H;
+    layoutCard(ctx, true);
+    const url = c.toDataURL("image/png");
+    out.innerHTML = "";
+    const img = document.createElement("img"); img.src = url; img.alt = "La tua ruota della vita con il piano della settimana";
+    out.appendChild(img);
+    c.toBlob(b => { imageBlob = b; }, "image/png");
+  }
+
+  // download (quando la piattaforma lo permette); altrimenti resta il "tieni premuto"
+  let downloads = null;
+  const standalone = !(window.claude && typeof window.claude.use === "function");
+  if (!standalone) {
+    window.claude.use("downloads").then(d => { downloads = d; if (d) $("saveBtn").hidden = false; }).catch(() => {});
+  } else {
+    $("saveBtn").hidden = false;
+  }
+  $("saveBtn").addEventListener("click", async () => {
+    const st = $("saveStatus");
+    if (standalone) {
+      if (!imageBlob) { st.textContent = "Un attimo, l’immagine è quasi pronta."; return; }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(imageBlob); a.download = "i-miei-colori.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      st.textContent = "Se il download non parte, tieni premuto sull’immagine.";
+      return;
+    }
+    if (!downloads || !imageBlob) { st.textContent = "Usa il metodo qui sotto: tieni premuto sull’immagine."; return; }
+    try {
+      await downloads.save({ filename: "i-miei-colori.png", data: imageBlob });
+      st.textContent = "Immagine salvata.";
+    } catch (e) {
+      const code = e && e.code;
+      if (code === "declined") st.textContent = "Salvataggio annullato.";
+      else if (code === "rate_limited") st.textContent = "Attendi un attimo e riprova.";
+      else { st.textContent = "Qui il salvataggio diretto non è disponibile: tieni premuto sull’immagine."; $("saveBtn").hidden = true; }
+    }
+  });
+
+  // copia testo
+  $("copyBtn").addEventListener("click", async () => {
+    const P = S.plan; if (!P) return;
+    const lines = [(S.name ? "I colori di " + S.name : "I miei colori") + " · Io Sono", ""];
+    AREAS.forEach(a => lines.push(a.name + ": " + S.scores[a.id] + "/10"));
+    const commit = (S.open.impegno || "").trim();
+    if (commit) lines.push("", "Il mio impegno: " + commit);
+    lines.push("", "La mia settimana:");
+    P.days.forEach(d => lines.push("• " + fmtDay(new Date(d.date)) + ": " + d.text));
+    const txt = lines.join("\n");
+    const st = $("saveStatus");
+    try { await navigator.clipboard.writeText(txt); st.textContent = "Piano copiato: incollalo nelle note o in chat."; }
+    catch (e) {
+      const ta = document.createElement("textarea"); ta.value = txt; ta.style.minHeight = "200px";
+      $("copyBtn").after(ta); ta.focus(); ta.select();
+      st.textContent = "Seleziona e copia il testo qui sotto.";
+    }
+  });
+
+  $("restartBtn").addEventListener("click", () => {
+    const name = S.name; S = fresh(); S.name = name; save();
+    slidersBuilt = false; openBuilt = false; $("sliders").innerHTML = ""; $("openList").innerHTML = "";
+    show("intro");
+  });
+
+  // tema: ridisegna le ruote se cambia
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (S.step === "wheel") paintWheel($("wheelLive")); if (S.step === "result") paintWheel($("wheelResult")); }); } catch (e) {}
+
+  show(S.step || "intro");
+})();
+</script>
+
+</body>
+</html>
